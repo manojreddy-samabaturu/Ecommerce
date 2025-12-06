@@ -1,0 +1,81 @@
+
+
+import { createSlice } from '@reduxjs/toolkit';
+
+
+const initialState ={
+    products :[],
+    totalQuantity:0,
+    totalPrice:0,
+
+
+}
+
+const cartSlice = createSlice({
+    name : 'carts',
+    initialState,
+    reducers :{
+        addToCart(state, action){
+            const newItem = action.payload;
+            const itemIndex = state.products.find((item)=> item.id === newItem.id)
+            if(itemIndex) {
+                itemIndex.quantity++
+                itemIndex.totalPrice += newItem.price
+            }else{
+                state.products.push({
+                    id: newItem.id,
+                    title: newItem.title,
+                    price: newItem.price,
+                    quantity:1,
+                    image : newItem.image
+                })
+            }
+            state.totalPrice += newItem.price
+            state.totalQuantity++
+        },
+        removeFromCart(state , action){
+            const id = action.payload;
+            const findItem = state.products.find((item)=> item.id === id)
+            if(findItem){
+                state.totalPrice -= findItem.totalPrice
+                state.totalQuantity-= findItem.quantity
+                state.products = state.products.filter(item => item.id !== id)
+            }
+
+
+        },
+
+        incresaeQuantity(state ,action){
+             const id = action.payload;
+            const findItem = state.products.find((item)=> item.id === id)
+            if(findItem){
+                findItem.quantity++
+                findItem.totalPrice += findItem.price
+                state.totalQuantity ++ 
+                state.totalPrice += findItem.price
+            }
+
+
+        },
+         decresaeQuantity(state ,action){
+             const id = action.payload;
+            const findItem = state.products.find((item)=> item.id === id)
+            if(findItem){
+                if(findItem >= 1){
+                findItem.quantity--
+                findItem.totalPrice -= findItem.price
+                state.totalQuantity --
+                state.totalPrice -= findItem.price
+            }
+        }
+
+
+        }
+        
+    },
+
+})
+
+export const {addToCart ,removeFromCart ,incresaeQuantity ,decresaeQuantity} = cartSlice.actions
+// export const {removeFromCart} = cartSlice.actions
+export default cartSlice.reducer
